@@ -1,0 +1,24 @@
+conn / as sysdba;
+
+ALTER SYSTEM FLUSH SHARED_POOL;
+ALTER SYSTEM FLUSH BUFFER_CACHE;
+SET ECHO ON;
+SET AUTOTRACE TRACEONLY;
+SET TIMING ON;
+
+SELECT /*+ PARALLEL(2) */
+    job_id AS "ID должности",
+    salary AS "Оклад",
+    LISTAGG(last_name, ', ') WITHIN GROUP (ORDER BY last_name) AS "Список фамилий"
+FROM hr.employees
+GROUP BY job_id, salary
+HAVING COUNT(*) > 1
+ORDER BY 
+    salary DESC,
+    job_id ASC;
+
+SET AUTOTRACE OFF;
+SET TIMING OFF;
+SET ECHO OFF;
+ALTER SYSTEM FLUSH SHARED_POOL;
+ALTER SYSTEM FLUSH BUFFER_CACHE;

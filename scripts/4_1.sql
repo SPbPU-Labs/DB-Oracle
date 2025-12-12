@@ -1,0 +1,13 @@
+conn / as sysdba;
+
+-- CREATE INDEX sh.idx_sales_time_year ON sh.sales(EXTRACT(YEAR FROM time_id));
+-- EXEC DBMS_STATS.GATHER_SCHEMA_STATS('SH', DBMS_STATS.AUTO_SAMPLE_SIZE);
+
+-- Удаляем индекс
+-- DROP INDEX sh.idx_sales_time_year;
+
+ALTER SESSION FORCE PARALLEL QUERY PARALLEL 2;
+EXEC DBMS_STATS.GATHER_SCHEMA_STATS('SH', DBMS_STATS.AUTO_SAMPLE_SIZE);
+
+-- Восстанавливаем исходное значение
+ALTER SESSION DISABLE PARALLEL QUERY;
